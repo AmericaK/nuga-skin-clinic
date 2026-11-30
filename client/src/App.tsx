@@ -4,6 +4,9 @@ import About from "./About";
 import Treatment from "./Treatment";
 import Deals from "./Deals";
 import Contact from "./Contact";
+import Pricing from "./Pricing";
+import { applyHead } from "./head";
+import { stripLang } from "./i18n";
 
 // Lightweight routing — branch by pathname (server SPA fallback covers all routes).
 export default function App() {
@@ -28,10 +31,15 @@ export default function App() {
     return () => document.removeEventListener("click", onClick);
   }, []);
 
-  const path = window.location.pathname.replace(/\/+$/, "");
+  // Per-page <title>, meta description, canonical URL and structured data
+  useEffect(() => { applyHead(window.location.pathname); }, []);
+
+  // "/ko/..." serves the Korean version of the same page
+  const path = stripLang(window.location.pathname).replace(/\/+$/, "");
   if (path === "/about") return <About />;
   if (path === "/deals") return <Deals />;
   if (path === "/contact") return <Contact />;
+  if (path === "/pricing") return <Pricing />;
   if (path.startsWith("/treatments/")) {
     const slug = decodeURIComponent(path.slice("/treatments/".length));
     return <Treatment slug={slug} />;

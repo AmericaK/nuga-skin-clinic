@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { TREATMENTS } from "./treatments";
+import { treatmentsFor } from "./treatments-ko";
+import { getLang, L } from "./i18n";
+import { Nav, Footer } from "./Layout";
 
 /* ==========================================================================
    NUGA SKIN CLINIC — Home (v3 · Haoderm reference format)
@@ -8,7 +10,7 @@ import { TREATMENTS } from "./treatments";
 const CONFIG = {
   phone: "(770) 687-2545",
   phoneHref: "tel:+17706872545",
-  address: "2005 Boggs Rd #101, Duluth, GA 30096",
+  address: "2005 Boggs Rd NW #101, Duluth, GA 30096",
   BOOKING_URL: "https://www.vagaro.com/nugaskincareclinic",
   INSTAGRAM: "https://www.instagram.com/nugaskinclinic/",
   FACEBOOK: "https://www.facebook.com/nugabeautyskincare/",
@@ -22,6 +24,46 @@ const CONFIG = {
     { img: "/hero5.jpg", title: "Trusted across metro Atlanta", sub: "4.9 stars from 150+ happy clients." },
   ],
   HERO_INTERVAL: 4000,
+};
+
+// Korean text for the home page (/ko). Hero images are shared with English.
+const HERO_KO = [
+  { title: "자신감 있는 피부, 여기서 시작됩니다", sub: "한국의 피부 과학과 전문가의 손길이 만나는 곳." },
+  { title: "수술 없이 당기고, 탄력 있게", sub: "울쎄라 프라임 · 써마지 FLX · 울트라클리어" },
+  { title: "자연스럽게, 아름답게 나이 들기", sub: "과하지 않은, 자연스러운 결과." },
+  { title: "휴식, 재생, 그리고 광채", sub: "시그니처 페이셜과 림프 관리." },
+  { title: "메트로 애틀랜타가 신뢰하는 클리닉", sub: "150명 이상의 고객이 남긴 평점 4.9." },
+];
+
+const TXT = {
+  en: {
+    freeConsult: "Free Consultation",
+    introH1: "\u2018K-beauty, without the flight\u2019",
+    introSub: "Seoul-grade skincare, right here in Duluth.",
+    introLead: "Nuga Skin Clinic delivers personalized skincare built on years of clinical experience and medical-grade technology. Every treatment is tailored to your skin — never a fixed menu — so you can restore and maintain healthy, radiant skin.",
+    bookConsult: "Book a consultation", explore: "Explore treatments",
+    googleRating: "Google Rating", reviews: "Reviews", years: "13 yrs", inDuluth: "In Duluth",
+    solTitle: "\u2018Nuga Solutions\u2019", solSub: "Personalized, medical-grade treatments for beauty that starts with healthy skin.",
+    signature: "Signature Devices", service: "Treatments & Care", viewMore: "View More",
+    revEyebrow: "Why Atlanta trusts Nuga", revTitle: "Results our clients come back for.",
+    revFoot: "From real Google reviews · 4.9★ · 151 reviews", revLink: "Read all reviews on Google →",
+    visitUs: "Visit us", visitTitle: "Duluth, Georgia.", address: "Address", phone: "Phone", hours: "Hours",
+    monSat: "Mon–Sat", sun: "Sun", closed: "Closed", bookNow: "Book now",
+  },
+  ko: {
+    freeConsult: "무료 상담 예약",
+    introH1: "\u2018비행기 없이 만나는 K-뷰티\u2019",
+    introSub: "서울 수준의 피부 관리를 둘루스에서.",
+    introLead: "누가스킨클리닉은 오랜 임상 경험과 의료용 장비를 바탕으로 맞춤 피부 관리를 제공합니다. 정해진 메뉴가 아니라 고객님의 피부에 맞춰 모든 시술을 설계해, 건강하고 빛나는 피부를 되찾고 유지하도록 돕습니다.",
+    bookConsult: "상담 예약하기", explore: "시술 둘러보기",
+    googleRating: "구글 평점", reviews: "리뷰", years: "13년", inDuluth: "둘루스에서",
+    solTitle: "\u2018누가 솔루션\u2019", solSub: "건강한 피부에서 시작되는 아름다움을 위한 맞춤 의료 미용 시술.",
+    signature: "시그니처 장비", service: "시술 · 관리", viewMore: "자세히 보기",
+    revEyebrow: "애틀랜타가 누가를 신뢰하는 이유", revTitle: "고객들이 다시 찾는 결과.",
+    revFoot: "실제 구글 리뷰 원문 · 평점 4.9 · 리뷰 151개", revLink: "구글 리뷰 전체 보기 →",
+    visitUs: "오시는 길", visitTitle: "조지아주 둘루스", address: "주소", phone: "전화", hours: "영업시간",
+    monSat: "월–토", sun: "일", closed: "휴무", bookNow: "예약하기",
+  },
 };
 
 const REVIEWS = [
@@ -50,6 +92,10 @@ function Rail() {
 }
 
 export default function Home() {
+  const lang = getLang(window.location.pathname);
+  const X = TXT[lang];
+  const TREATMENTS = treatmentsFor(lang);
+  const slides = CONFIG.HERO_SLIDES.map((s, i) => (lang === "ko" ? { ...s, ...HERO_KO[i] } : s));
   const [scrolled, setScrolled] = useState(false);
   const [slide, setSlide] = useState(0);
 
@@ -104,23 +150,7 @@ export default function Home() {
   return (
     <>
       {/* ===== NAV ===== */}
-      <header className={`nav${scrolled ? " is-scrolled" : ""}`}>
-        <div className="wrap nav__inner">
-          <a className="brand" href="#top">
-            <img className="brand__logo" src="/logo.png" alt="Nuga Skin Clinic" />
-          </a>
-          <nav className="nav__links">
-            <a className="nav__deal" href="/deals">Deals</a>
-            <a className="nav__link" href="#services">Services</a>
-            <a className="nav__link" href="#reviews">Results</a>
-            <a className="nav__link" href="/about">About</a>
-            <a className="nav__link" href="#visit">Visit</a>
-            <a className="nav__link" href="/contact">Contact</a>
-            <a className="btn btn--solid nav__cta" href="/contact">Book</a>
-          </nav>
-          <button className="nav__burger" aria-label="Menu">☰</button>
-        </div>
-      </header>
+      <Nav lang={lang} scrolled={scrolled} onHome />
 
       {/* ===== HERO (5-image crossfade slideshow, 4s) ===== */}
       <section id="top" className="herofull">
@@ -136,10 +166,10 @@ export default function Home() {
         <div className="herofull__scrim" aria-hidden />
         <div className="herofull__overlay">
           <div className="herofull__text" key={slide}>
-            <h2 className="herofull__title">{CONFIG.HERO_SLIDES[slide].title}</h2>
-            <p className="herofull__sub">{CONFIG.HERO_SLIDES[slide].sub}</p>
+            <h2 className="herofull__title">{slides[slide].title}</h2>
+            <p className="herofull__sub">{slides[slide].sub}</p>
           </div>
-          <a className="btn herofull__cta" href="/contact">Free Consultation</a>
+          <a className="btn herofull__cta" href={L("/contact", lang)}>{X.freeConsult}</a>
         </div>
         <div className="herofull__dots">
           {CONFIG.HERO_SLIDES.map((_, i) => (
@@ -156,23 +186,19 @@ export default function Home() {
       {/* ===== GREEN INTRO ===== */}
       <section className="intro">
         <div className="intro__inner reveal">
-          <h1 className="intro__h1">&lsquo;K-beauty, without the flight&rsquo;</h1>
-          <p className="intro__sub">Seoul-grade skincare, right here in Duluth.</p>
-          <p className="intro__lead">
-            Nuga Skin Clinic delivers personalized skincare built on years of clinical experience and
-            medical-grade technology. Every treatment is tailored to your skin — never a fixed menu —
-            so you can restore and maintain healthy, radiant skin.
-          </p>
+          <h1 className="intro__h1">{X.introH1}</h1>
+          <p className="intro__sub">{X.introSub}</p>
+          <p className="intro__lead">{X.introLead}</p>
           <div className="intro__cta">
-            <a className="btn btn--solid" href="/contact">Book a consultation</a>
-            <a className="btn btn--ghost" href="#services">Explore treatments</a>
+            <a className="btn btn--solid" href={L("/contact", lang)}>{X.bookConsult}</a>
+            <a className="btn btn--ghost" href="#services">{X.explore}</a>
           </div>
           <div className="intro__trust">
-            <div className="intro__stat"><b>4.9★</b><span>Google Rating</span></div>
+            <div className="intro__stat"><b>4.9★</b><span>{X.googleRating}</span></div>
             <span className="intro__div" aria-hidden />
-            <div className="intro__stat"><b>150+</b><span>Reviews</span></div>
+            <div className="intro__stat"><b>150+</b><span>{X.reviews}</span></div>
             <span className="intro__div" aria-hidden />
-            <div className="intro__stat"><b>13 yrs</b><span>In Duluth</span></div>
+            <div className="intro__stat"><b>{X.years}</b><span>{X.inDuluth}</span></div>
           </div>
         </div>
       </section>
@@ -181,26 +207,24 @@ export default function Home() {
       <section className="section" id="services">
         <div className="wrap">
           <div className="solhead reveal">
-            <h2 className="solhead__title">&lsquo;Nuga Solutions&rsquo;</h2>
-            <p className="solhead__sub">
-              Personalized, medical-grade treatments for beauty that starts with healthy skin.
-            </p>
+            <h2 className="solhead__title">{X.solTitle}</h2>
+            <p className="solhead__sub">{X.solSub}</p>
           </div>
 
           {[
-            { key: "signature", label: "Signature Devices" },
-            { key: "service", label: "Treatments & Care" },
+            { key: "signature", label: X.signature },
+            { key: "service", label: X.service },
           ].map((group) => (
             <div className="solgroup reveal" key={group.key}>
               <div className="solgroup__label"><span>{group.label}</span></div>
               <div className="solrow">
                 {TREATMENTS.filter((t) => t.tier === group.key).map((t) => (
-                  <a className="solcard" key={t.name} href={`/treatments/${t.slug}`}>
+                  <a className="solcard" key={t.name} href={L(`/treatments/${t.slug}`, lang)}>
                     <img src={t.img} alt={t.name} />
                     <span className="solcard__scrim" aria-hidden />
                     <div className="solcard__body">
                       <h3 className="solcard__name">&lsquo;{t.name}&rsquo;</h3>
-                      <span className="solcard__btn">View More <svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h12M13 6l6 6-6 6"/></svg></span>
+                      <span className="solcard__btn">{X.viewMore} <svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h12M13 6l6 6-6 6"/></svg></span>
                     </div>
                   </a>
                 ))}
@@ -214,8 +238,8 @@ export default function Home() {
       <section className="section section--dark" id="reviews">
         <div className="wrap">
           <div className="section__head section__head--center reveal">
-            <p className="eyebrow section__eyebrow" style={{ color: "var(--gold-deep)" }}>Why Atlanta trusts Nuga</p>
-            <h2 className="section__title">Results our clients come back for.</h2>
+            <p className="eyebrow section__eyebrow" style={{ color: "var(--gold-deep)" }}>{X.revEyebrow}</p>
+            <h2 className="section__title">{X.revTitle}</h2>
           </div>
           <div className="rev__grid reveal">
             {REVIEWS.map((r, i) => (
@@ -227,8 +251,8 @@ export default function Home() {
             ))}
           </div>
           <div className="rev__foot reveal">
-            <p style={{ color: "rgba(247,243,238,0.7)", fontSize: 15 }}>From real Google reviews · 4.9★ · 151 reviews</p>
-            <a href={CONFIG.GOOGLE_REVIEWS} target="_blank" rel="noreferrer">Read all reviews on Google →</a>
+            <p style={{ color: "rgba(247,243,238,0.7)", fontSize: 15 }}>{X.revFoot}</p>
+            <a href={CONFIG.GOOGLE_REVIEWS} target="_blank" rel="noreferrer">{X.revLink}</a>
           </div>
         </div>
       </section>
@@ -239,16 +263,16 @@ export default function Home() {
           <div className="visit__grid">
             <div className="visit__nap reveal">
               <div className="section__head">
-                <p className="eyebrow section__eyebrow">Visit us</p>
-                <h2 className="section__title">Duluth, Georgia.</h2>
+                <p className="eyebrow section__eyebrow">{X.visitUs}</p>
+                <h2 className="section__title">{X.visitTitle}</h2>
               </div>
-              <div className="visit__row"><span className="visit__label">Address</span><span className="visit__val">{CONFIG.address}</span></div>
-              <div className="visit__row"><span className="visit__label">Phone</span><span className="visit__val"><a href={CONFIG.phoneHref}>{CONFIG.phone}</a></span></div>
+              <div className="visit__row"><span className="visit__label">{X.address}</span><span className="visit__val">{CONFIG.address}</span></div>
+              <div className="visit__row"><span className="visit__label">{X.phone}</span><span className="visit__val"><a href={CONFIG.phoneHref}>{CONFIG.phone}</a></span></div>
               <div className="visit__row">
-                <span className="visit__label">Hours</span>
-                <dl className="visit__hours"><dt>Mon–Sat</dt><dd>9:30 AM – 6:30 PM</dd><dt>Sun</dt><dd>Closed</dd></dl>
+                <span className="visit__label">{X.hours}</span>
+                <dl className="visit__hours"><dt>{X.monSat}</dt><dd>9:30 AM – 6:30 PM</dd><dt>{X.sun}</dt><dd>{X.closed}</dd></dl>
               </div>
-              <div className="visit__row"><a className="btn btn--solid" href="/contact">Book now</a></div>
+              <div className="visit__row"><a className="btn btn--solid" href={L("/contact", lang)}>{X.bookNow}</a></div>
               <div className="visit__social">
                 <a href={CONFIG.INSTAGRAM} target="_blank" rel="noreferrer" aria-label="Instagram">
                   <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2c2.7 0 3 0 4.1.1 1 0 1.7.2 2.3.5.6.2 1.1.5 1.6 1 .5.5.8 1 1 1.6.3.6.4 1.3.5 2.3.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c0 1-.2 1.7-.5 2.3-.2.6-.5 1.1-1 1.6-.5.5-1 .8-1.6 1-.6.3-1.3.4-2.3.5-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-1 0-1.7-.2-2.3-.5-.6-.2-1.1-.5-1.6-1-.5-.5-.8-1-1-1.6-.3-.6-.4-1.3-.5-2.3C2 15 2 14.7 2 12s0-3 .1-4.1c0-1 .2-1.7.5-2.3.2-.6.5-1.1 1-1.6.5-.5 1-.8 1.6-1 .6-.3 1.3-.4 2.3-.5C9 2 9.3 2 12 2zm0 3.4a6.6 6.6 0 100 13.2 6.6 6.6 0 000-13.2zm0 1.8a4.8 4.8 0 110 9.6 4.8 4.8 0 010-9.6zm5.3-3.1a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"/></svg>
@@ -272,27 +296,14 @@ export default function Home() {
                 </a>
               </div>
               <iframe className="visit__map" title="Nuga Skin Clinic location" loading="lazy"
-                src="https://www.google.com/maps?q=2005+Boggs+Rd+%23101,+Duluth,+GA+30096&output=embed" />
+                src="https://www.google.com/maps?q=2005+Boggs+Rd+NW+%23101,+Duluth,+GA+30096&output=embed" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ===== FOOTER (green) ===== */}
-      <footer className="foot">
-        <div className="wrap">
-          <div className="foot__grid">
-            <div className="foot__brand">
-              <img className="brand__logo" src="/logo.png" alt="Nuga Skin Clinic" style={{ height: 54 }} />
-              <p className="foot__tag">Seoul-grade skincare in Duluth — trusted devices, expert hands, natural results.</p>
-            </div>
-            <div className="foot__nap">
-              {CONFIG.address}<br /><a href={CONFIG.phoneHref}>{CONFIG.phone}</a><br />Mon–Sat 9:30 AM–6:30 PM · Sun Closed
-            </div>
-          </div>
-          <p className="foot__legal">© 2026 Nuga Skin Clinic · Duluth, GA. All rights reserved.</p>
-        </div>
-      </footer>
+      {/* ===== FOOTER ===== */}
+      <Footer lang={lang} />
 
       <Rail />
     </>

@@ -94,11 +94,26 @@ app.post("/api/contact", async (req, res) => {
 
 // --- Static client ---------------------------------------------------------
 const clientDist = path.join(__dirname, "..", "client", "dist");
-app.use(express.static(clientDist));
 
-// SPA fallback (Express 4 uses "*" for catch-all)
+// One canonical form per URL: "/treatments/thermage/" → 301 → "/treatments/thermage"
+app.use((req, res, next) => {
+  if (req.path.length > 1 && req.path.endsWith("/")) {
+    const q = req.url.slice(req.path.length);
+    return res.redirect(301, req.path.replace(/\/+$/, "") + q);
+  }
+  next();
+});
+
+// Korean home page (dist/ko.html sits next to the dist/ko/ folder, so map it explicitly)
+app.get("/ko", (_req, res) => res.sendFile(path.join(clientDist, "ko.html")));
+
+// Prerendered pages: /pricing → pricing.html, /treatments/thermage → treatments/thermage.html
+// (plus robots.txt, sitemap.xml and all images/assets)
+app.use(express.static(clientDist, { extensions: ["html"], redirect: false }));
+
+// Anything else is a real 404 (so search engines don't index junk URLs as copies of the home page)
 app.get("*", (_req, res) => {
-  res.sendFile(path.join(clientDist, "index.html"));
+  res.status(404).sendFile(path.join(clientDist, "404.html"));
 });
 
 app.listen(PORT, () => {
