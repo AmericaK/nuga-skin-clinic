@@ -704,3 +704,11 @@ html[lang="ko"] body { word-break: keep-all; }
   .langtog { align-self: flex-start; }
   .langtog-m { display: inline-flex; align-items: center; margin-left: auto; margin-right: 12px; padding: 6px 12px; border: 1px solid var(--stone, #d8cfc2); border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--ink); text-decoration: none; background: #fff; }
 }
+
+/* Home — real patient before & after */
+.home-ba { text-align: center; margin: 0 auto 56px; max-width: 980px; }
+.home-ba__title { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-deep); margin-bottom: 16px; }
+.home-ba__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 14px; }
+.home-ba__grid img { width: 100%; display: block; border-radius: 12px; }
+@media (max-width: 640px) { .home-ba__grid { grid-template-columns: 1fr; } }
+.tx-ba__img:only-child { max-width: 680px; margin: 0 auto; }

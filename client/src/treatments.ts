@@ -534,6 +534,8 @@ const RAW: Treatment[] = [
       "Little to no downtime — mild redness for about a day",
       "Pairs well with UltraClear, Thermage FLX and facials",
     ],
+    // Manufacturer before & after (Solta Medical): 4 weeks after 3 treatments
+    beforeAfter: ["/clear-brilliant-ba1.jpg"],
     treatmentAreas: ["Full Face", "Neck", "Chest / Décolletage", "Hands"],
     faq: [
       { q: "How many sessions do I need?", a: "A series of about four to six sessions, spaced two to four weeks apart, gives the best results. Many clients then maintain with periodic sessions." },

@@ -120,12 +120,12 @@ export default function Treatment({ slug }: { slug: string }) {
       {!t.deviceGroups && (<>
       {/* WHAT IS */}
       <section className="section">
-        <div className="wrap tx-split">
-          <div className="reveal">
+        <div className={`wrap${t.deviceImg ? " tx-split" : ""}`}>
+          <div className="reveal" style={t.deviceImg ? undefined : { maxWidth: 760 }}>
             <h2 className="tx-h2">{T.whatIs(t.name)}</h2>
             <p className="tx-p">{t.whatIs || t.about}</p>
           </div>
-          <Media src={t.deviceImg} label={t.name} className="tx-ph--square reveal" />
+          {t.deviceImg && <Media src={t.deviceImg} label={t.name} className="tx-ph--square reveal" />}
         </div>
       </section>
 

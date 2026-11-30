@@ -46,20 +46,24 @@ const TXT = {
     solTitle: "\u2018Nuga Solutions\u2019", solSub: "Personalized, medical-grade treatments for beauty that starts with healthy skin.",
     signature: "Signature Devices", service: "Treatments & Care", viewMore: "View More",
     revEyebrow: "Why Atlanta trusts Nuga", revTitle: "Results our clients come back for.",
+    baTitle: "Real Nuga patients — UltraClear, 4 weeks after one session",
+    baCta: "See UltraClear results →",
     revFoot: "From real Google reviews · 4.9★ · 151 reviews", revLink: "Read all reviews on Google →",
     visitUs: "Visit us", visitTitle: "Duluth, Georgia.", address: "Address", phone: "Phone", hours: "Hours",
     monSat: "Mon–Sat", sun: "Sun", closed: "Closed", bookNow: "Book now",
   },
   ko: {
     freeConsult: "무료 상담 예약",
-    introH1: "\u2018비행기 없이 만나는 K-뷰티\u2019",
-    introSub: "서울 수준의 피부 관리를 둘루스에서.",
+    introH1: "\u2018한국에 가지 않아도, 정통 K-뷰티\u2019",
+    introSub: "서울의 피부 관리를 그대로, 둘루스에서.",
     introLead: "누가스킨클리닉은 오랜 임상 경험과 의료용 장비를 바탕으로 맞춤 피부 관리를 제공합니다. 정해진 메뉴가 아니라 고객님의 피부에 맞춰 모든 시술을 설계해, 건강하고 빛나는 피부를 되찾고 유지하도록 돕습니다.",
     bookConsult: "상담 예약하기", explore: "시술 둘러보기",
     googleRating: "구글 평점", reviews: "리뷰", years: "13년", inDuluth: "둘루스에서",
     solTitle: "\u2018누가 솔루션\u2019", solSub: "건강한 피부에서 시작되는 아름다움을 위한 맞춤 의료 미용 시술.",
     signature: "시그니처 장비", service: "시술 · 관리", viewMore: "자세히 보기",
     revEyebrow: "애틀랜타가 누가를 신뢰하는 이유", revTitle: "고객들이 다시 찾는 결과.",
+    baTitle: "누가스킨클리닉 실제 고객 — 울트라클리어 1회 시술 4주 후",
+    baCta: "울트라클리어 결과 자세히 보기 →",
     revFoot: "실제 구글 리뷰 원문 · 평점 4.9 · 리뷰 151개", revLink: "구글 리뷰 전체 보기 →",
     visitUs: "오시는 길", visitTitle: "조지아주 둘루스", address: "주소", phone: "전화", hours: "영업시간",
     monSat: "월–토", sun: "일", closed: "휴무", bookNow: "예약하기",
@@ -241,6 +245,16 @@ export default function Home() {
             <p className="eyebrow section__eyebrow" style={{ color: "var(--gold-deep)" }}>{X.revEyebrow}</p>
             <h2 className="section__title">{X.revTitle}</h2>
           </div>
+          {/* Real patient before & after (consent on file, eyes obscured) */}
+          <div className="home-ba reveal">
+            <p className="home-ba__title">{X.baTitle}</p>
+            <div className="home-ba__grid">
+              <a href={L("/treatments/ultraclear", lang)}><img src="/ultraclear-nuga-1.jpg" alt={X.baTitle} loading="lazy" /></a>
+              <a href={L("/treatments/ultraclear", lang)}><img src="/ultraclear-nuga-2.jpg" alt={X.baTitle} loading="lazy" /></a>
+            </div>
+            <a className="tx-more" href={L("/treatments/ultraclear", lang)}>{X.baCta}</a>
+          </div>
+
           <div className="rev__grid reveal">
             {REVIEWS.map((r, i) => (
               <blockquote className="rev__card" key={i}>
