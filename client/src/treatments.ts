@@ -96,7 +96,7 @@ const RAW: Treatment[] = [
     slug: "eye-thermage",
     tier: "signature",
     name: "Eye Thermage",
-    img: "/t-thermage.jpg",
+    img: "/eye-thermage-device.jpg",
     col: 1,
     summary: "Thermage FLX for the eye area — smoother, firmer upper and lower eyelids without surgery.",
     about:
@@ -104,7 +104,7 @@ const RAW: Treatment[] = [
     goodFor: ["Hooded upper eyelids", "Crepey lower lids & crow's feet", "Fine lines around the eyes"],
     whatIs:
       "Eye Thermage is a Thermage FLX treatment performed with a specialized eye tip designed for the thin skin of the eyelids. Thermage is FDA-cleared for the non-invasive treatment of periorbital wrinkles and rhytids, including the upper and lower eyelids. Protective eye shields are used throughout, and our standard eye treatment is 450 shots.",
-    deviceImg: "/thermage-device.png",
+    deviceImg: "/eye-thermage-device.jpg",
     benefits: [
       "Treats the upper and lower eyelids — an area many devices can't",
       "Smooths fine lines and crow's feet",

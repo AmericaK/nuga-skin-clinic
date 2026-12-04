@@ -10,7 +10,8 @@ export type Deal = {
 };
 
 export const DEALS: Deal[] = [
-  { img: "/deal-5.jpg", title: "November Specials — limited time" },
+  { img: "/deal-christmas-2026.jpg", title: "Christmas Specials — Thermage FLX, Ultherapy Prime, Potenza & more" },
+  // { img: "/deal-5.jpg", title: "November Specials — limited time" },  (ended)
   // { img: "/deal-6.jpg", title: "Next promotion" },
 ];
 
