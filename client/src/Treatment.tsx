@@ -125,7 +125,12 @@ export default function Treatment({ slug }: { slug: string }) {
             <h2 className="tx-h2">{T.whatIs(t.name)}</h2>
             <p className="tx-p">{t.whatIs || t.about}</p>
           </div>
-          {t.deviceImg && <Media src={t.deviceImg} label={t.name} className="tx-ph--square reveal" />}
+          {t.deviceImg && (
+            <div>
+              <Media src={t.deviceImg} label={t.name} className="tx-ph--square reveal" />
+              {t.deviceImgCaption && <p className="tx-note" style={{ marginTop: 10 }}>* {t.deviceImgCaption}</p>}
+            </div>
+          )}
         </div>
       </section>
 

@@ -24,6 +24,7 @@ export type Treatment = {
   deviceGroups?: { concern: string; heading?: string; intro?: string; imgCover?: boolean; devices: { name: string; img?: string; desc: string; howImg?: string; gallery?: string[]; link?: string }[] }[];
 
   // ---- SEO / trust fields (added Nov 2026) ----
+  deviceImgCaption?: string; // small note under the "What is" photo (e.g. manufacturer credit)
   seoTitle?: string;        // <title> — keep under ~60 characters
   seoDescription?: string;  // meta description — keep under ~155 characters
   facts?: { label: string; value: string }[]; // "At a glance": time, downtime, results, sessions
@@ -104,7 +105,8 @@ const RAW: Treatment[] = [
     goodFor: ["Hooded upper eyelids", "Crepey lower lids & crow's feet", "Fine lines around the eyes"],
     whatIs:
       "Eye Thermage is a Thermage FLX treatment performed with a specialized eye tip designed for the thin skin of the eyelids. Thermage is FDA-cleared for the non-invasive treatment of periorbital wrinkles and rhytids, including the upper and lower eyelids. Protective eye shields are used throughout, and our standard eye treatment is 450 shots.",
-    deviceImg: "/eye-thermage-device.jpg",
+    deviceImg: "/eye-thermage-ba.jpg", // before / 6 weeks post treatment
+    deviceImgCaption: "Before and 6 weeks after treatment. Photo courtesy of the manufacturer (Solta Medical). Individual results vary.",
     benefits: [
       "Treats the upper and lower eyelids — an area many devices can't",
       "Smooths fine lines and crow's feet",
