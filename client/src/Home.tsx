@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { treatmentsFor } from "./treatments-ko";
 import { getLang, L } from "./i18n";
 import { Nav, Footer } from "./Layout";
+import MenuPopup from "./MenuPopup";
 
 /* ==========================================================================
    NUGA SKIN CLINIC — Home (v3 · Haoderm reference format)
@@ -318,6 +319,7 @@ export default function Home() {
 
       {/* ===== FOOTER ===== */}
       <Footer lang={lang} />
+      <MenuPopup lang={lang} />
 
       <Rail />
     </>

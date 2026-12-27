@@ -99,3 +99,18 @@ export function track(event: string, params: Record<string, string> = {}) {
     /* analytics must never break the page */
   }
 }
+
+// Pop-up on the home pages (Atlanta + South Carolina) announcing the SC menu.
+// Shows from startDate through endDate (US Eastern), then disappears by itself.
+// Visitors can choose "Don't show again today". Set active: false to turn it off early.
+export const SC_POPUP = {
+  active: true,
+  startDate: "2026-12-27",
+  endDate: "2027-01-31",
+  image: "/nuga-sc-menu-popup.jpg",
+};
+
+export function popupIsLive(now = new Date()): boolean {
+  const t = todayET(now);
+  return SC_POPUP.active && t >= SC_POPUP.startDate && t <= SC_POPUP.endDate;
+}

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { getLang, L, type Lang } from "./i18n";
 import { SCNav, SCFooter, SCStickyBar, bookProps } from "./Layout";
+import MenuPopup from "./MenuPopup";
 import { SC, SC_SPECIAL, specialIsLive, upcomingDays, formatDay, track } from "./locations";
 import { SC_MENU, SC_MENU_PDF, SC_SIGNATURE, SC_TAGLINE, scFoot, scPrice, scPricesFor, scTreatments } from "./sc-menu";
 
@@ -259,6 +260,7 @@ export function SCHome() {
       <Contact lang={lang} />
       <SCFooter lang={lang} />
       <SCStickyBar lang={lang} />
+      <MenuPopup lang={lang} onSC />
     </div>
   );
 }
