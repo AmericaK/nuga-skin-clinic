@@ -104,8 +104,15 @@ app.use((req, res, next) => {
   next();
 });
 
-// Korean home page (dist/ko.html sits next to the dist/ko/ folder, so map it explicitly)
-app.get("/ko", (_req, res) => res.sendFile(path.join(clientDist, "ko.html")));
+// Prerendered page files: "/ko" → ko.html, "/south-carolina" → south-carolina.html, etc.
+// (checked first because a same-named folder, e.g. dist/ko/, would otherwise win)
+const fs = require("fs");
+app.use((req, res, next) => {
+  if (req.method !== "GET" || req.path === "/" || req.path.includes("..")) return next();
+  const file = path.join(clientDist, req.path + ".html");
+  if (file.startsWith(clientDist) && fs.existsSync(file)) return res.sendFile(file);
+  next();
+});
 
 // Prerendered pages: /pricing → pricing.html, /treatments/thermage → treatments/thermage.html
 // (plus robots.txt, sitemap.xml and all images/assets)

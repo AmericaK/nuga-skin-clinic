@@ -10,6 +10,8 @@ import type { Treatment } from "./treatments";
 import { treatmentsFor } from "./treatments-ko";
 import { priceSectionsFor, priceFootnote, formatPriceLang, pricesForLang, type PriceItem } from "./price-menu";
 import { type Lang, L, ui } from "./i18n";
+import { SC } from "./locations";
+import { SC_MENU, scFoot, scPrice, scPricesFor, scTreatments } from "./sc-menu";
 
 export const SITE = {
   url: "https://www.nugamedispa.com",
@@ -104,15 +106,17 @@ function navLinks(lang: Lang) {
 
 const alts = (base: string) => ({ en: abs(base), ko: abs(L(base, "ko")) });
 
-function treatmentMeta(t: Treatment, lang: Lang): PageMeta {
-  const base = `/treatments/${t.slug}`;
+type TxOpts = { root: string; providerId: string; prices: PriceItem[]; area: string[]; region: string; homeName: string; footnote: string };
+
+function treatmentMeta(t: Treatment, lang: Lang, o?: TxOpts): PageMeta {
+  const base = `${o ? o.root : ""}/treatments/${t.slug}`;
   const path = L(base, lang);
   const url = abs(path);
   const k = K[lang];
   const T = ui(lang);
   const title = t.seoTitle || `${t.name} | ${lang === "ko" ? SITE.nameKo : SITE.name}`;
   const description = t.seoDescription || t.summary;
-  const prices = pricesForLang(t.slug, lang);
+  const prices = o ? o.prices : pricesForLang(t.slug, lang);
   const offers = prices.map((p) => offer(p, url, lang)).filter(Boolean);
 
   const service: Record<string, unknown> = {
@@ -125,8 +129,8 @@ function treatmentMeta(t: Treatment, lang: Lang): PageMeta {
     inLanguage: lang,
     url,
     image: abs(t.img),
-    provider: { "@id": BUSINESS_ID },
-    areaServed: SITE.areaServed.map((c) => ({ "@type": "City", name: `${c}, GA` })),
+    provider: { "@id": o ? o.providerId : BUSINESS_ID },
+    areaServed: (o ? o.area : SITE.areaServed).map((c) => ({ "@type": "City", name: `${c}, ${o ? o.region : "GA"}` })),
   };
   if (t.manufacturer) {
     service.brand = { "@type": "Brand", name: t.manufacturer.brand, url: t.manufacturer.url };
@@ -140,8 +144,8 @@ function treatmentMeta(t: Treatment, lang: Lang): PageMeta {
   const jsonld: object[] = [
     service,
     breadcrumb([
-      { name: k.home, path: L("/", lang) },
-      { name: k.treatments, path: L("/#services", lang) },
+      { name: o ? o.homeName : k.home, path: L(o ? o.root : "/", lang) },
+      { name: k.treatments, path: L((o ? o.root : "") + "/#services", lang).replace("/south-carolina/#", "/south-carolina#") },
       { name: t.name, path },
     ]),
   ];
@@ -170,10 +174,10 @@ function treatmentMeta(t: Treatment, lang: Lang): PageMeta {
   if (prices.length)
     b += `<h2>${esc(T.pricingTitle(t.name))}</h2><ul>${prices
       .map((p) => `<li>${esc(p.name)}${p.note ? ` (${esc(p.note)})` : ""}: ${esc(formatPriceLang(p, lang))}</li>`)
-      .join("")}</ul><p>${esc(priceFootnote(lang))}</p>`;
+      .join("")}</ul><p>${esc(o ? o.footnote : priceFootnote(lang))}</p>`;
   if (t.clinicResults?.length) b += `<h2>${k.results}</h2><ul>${li(t.clinicResults.map((r) => r.caption))}</ul>`;
   if (t.faq?.length) b += `<h2>${k.faq}</h2>${t.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("")}`;
-  b += navLinks(lang);
+  b += o ? scNavLinks(lang) : navLinks(lang);
 
   return { path, lang, title, description, canonical: url, alternates: alts(base), image: abs(t.img), jsonld, bodyHtml: b };
 }
@@ -276,8 +280,119 @@ function pagesFor(lang: Lang): PageMeta[] {
   ];
 }
 
+// ---------------------------------------------------------------------------
+// SOUTH CAROLINA location pages
+// ---------------------------------------------------------------------------
+const SC_ROOT = "/south-carolina";
+const SC_ID = `${SITE.url}${SC_ROOT}#business`;
+
+function scNavLinks(lang: Lang) {
+  const ko = lang === "ko";
+  return `<nav><h2>${ko ? "사우스캐롤라이나 시술" : "South Carolina treatments"}</h2><ul>${scTreatments(lang)
+    .map((t) => `<li><a href="${L(`${SC_ROOT}/treatments/${t.slug}`, lang)}">${esc(t.name)}</a></li>`)
+    .join("")}<li><a href="${L(SC_ROOT + "/pricing", lang)}">${ko ? "시술 메뉴 · 가격" : "Treatment Menu & Pricing"}</a></li><li><a href="${L(
+    SC_ROOT + "/specials",
+    lang
+  )}">${ko ? "오픈 이벤트" : "Special Offers"}</a></li><li><a href="${SC.booking}">${ko ? "온라인 예약" : "Book Now"}</a></li><li><a href="${L(
+    "/",
+    lang
+  )}">${ko ? "애틀랜타 지점" : "Atlanta, Georgia location"}</a></li></ul></nav><p>${esc(ko ? SC.nameKo : SC.name)} · ${esc(SC.street)}, ${SC.city}, ${
+    SC.region
+  } ${SC.zip} · ${ko ? "전화 · 문자" : "Call or Text"} <a href="${SC.phoneHref}">${SC.phoneDisplay}</a> · ${ko ? "예약제 운영" : "By appointment only"}</p>`;
+}
+
+function scBusiness(lang: Lang) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "MedicalBusiness",
+    "@id": SC_ID,
+    name: SC.name,
+    alternateName: "누가스킨클리닉 사우스캐롤라이나",
+    description:
+      lang === "ko"
+        ? "포트밀 / 인디언 랜드의 프리미엄 한국 메디컬 에스테틱 클리닉. 울쎄라 프라임, 써마지 FLX, 울트라클리어, 클리어 앤 브릴리언트, 헬리오스 레이저 토닝."
+        : "Premium Korean medical aesthetics in Fort Mill / Indian Land, South Carolina, near Charlotte: Ultherapy PRIME, Thermage FLX, UltraClear, Clear + Brilliant and HELIOS laser toning.",
+    url: abs(SC_ROOT),
+    image: abs("/og.jpg"),
+    telephone: "+1-470-294-1507",
+    priceRange: "$$$",
+    address: { "@type": "PostalAddress", streetAddress: SC.street, addressLocality: SC.city, addressRegion: SC.region, postalCode: SC.zip, addressCountry: "US" },
+    areaServed: SC.areaServed.map((c) => ({ "@type": "City", name: c })),
+    parentOrganization: { "@id": BUSINESS_ID },
+    potentialAction: { "@type": "ReserveAction", target: SC.booking, name: "Book Now" },
+    ...(SC.instagram || SC.googleBusiness ? { sameAs: [SC.instagram, SC.googleBusiness].filter(Boolean) } : {}),
+  };
+}
+
+function scPagesFor(lang: Lang): PageMeta[] {
+  const ko = lang === "ko";
+  const homeName = ko ? "사우스캐롤라이나" : "South Carolina";
+  const page = (sub: string, title: string, description: string, h1: string, text: string, extra: object[] = []): PageMeta => {
+    const base = SC_ROOT + sub;
+    const path = L(base, lang);
+    return {
+      path,
+      lang,
+      title,
+      description,
+      canonical: abs(path),
+      alternates: alts(base),
+      image: abs("/og.jpg"),
+      jsonld: [scBusiness(lang), ...extra, breadcrumb([{ name: homeName, path: L(SC_ROOT, lang) }, ...(sub ? [{ name: h1, path }] : [])])],
+      bodyHtml: `<h1>${esc(h1)}</h1><p>${esc(text)}</p>${scNavLinks(lang)}`,
+    };
+  };
+  const menuText = SC_MENU.map(
+    (s) => `${s[lang]}: ` + s.items.map((i) => `${i[lang]}${i.note ? ` (${i.note[lang]})` : ""} ${scPrice(i, lang)}`).join(", ")
+  ).join(" · ");
+  const opts: TxOpts = {
+    root: SC_ROOT,
+    providerId: SC_ID,
+    prices: [],
+    area: SC.areaServed,
+    region: "SC",
+    homeName,
+    footnote: scFoot(lang),
+  };
+  return [
+    page(
+      "",
+      ko ? "누가스킨클리닉 사우스캐롤라이나 | 포트밀 · 샬럿 한국 메디스파" : "NUGA Skin Clinic South Carolina | Korean Med Spa in Fort Mill & Charlotte",
+      ko
+        ? "인디언 랜드 / 포트밀의 프리미엄 한국 메디컬 에스테틱. 울쎄라 프라임, 써마지 FLX, 울트라클리어, 헬리오스. 2027년 1월 그랜드 오프닝, 예약제 운영."
+        : "Premium Korean medical aesthetics in Indian Land / Fort Mill, SC near Charlotte. Ultherapy PRIME, Thermage FLX, UltraClear, HELIOS. Grand opening January 2027.",
+      ko ? "누가스킨클리닉 사우스캐롤라이나 — 프리미엄 한국 메디컬 에스테틱" : "NUGA Skin Clinic South Carolina — Premium Korean Medical Aesthetics",
+      ko
+        ? "누가스킨클리닉이 13년간 쌓아 온 한국 메디컬 에스테틱 경험을 사우스캐롤라이나에 선보입니다. 2027년 1월 그랜드 오프닝, 예약제로 운영하며 포트밀, 인디언 랜드, 발렌타인, 사우스 샬럿, 왁스호, 록힐 고객을 맞이합니다."
+        : "NUGA Skin Clinic brings 13 years of experience in Korean medical aesthetics to South Carolina. Grand opening January 2027, by appointment only, serving Fort Mill, Indian Land, Ballantyne, South Charlotte, Waxhaw and Rock Hill."
+    ),
+    page(
+      "/pricing",
+      ko ? "시술 메뉴 · 가격 | 누가스킨클리닉 사우스캐롤라이나" : "Treatment Menu & Pricing | NUGA Skin Clinic South Carolina",
+      ko
+        ? "누가스킨클리닉 사우스캐롤라이나 시술 가격 — 울쎄라 프라임, 써마지 FLX, 울트라클리어, 헬리오스, 보톡스, 스킨부스터."
+        : "Prices at NUGA Skin Clinic South Carolina (Fort Mill): Ultherapy PRIME, Thermage FLX, UltraClear, HELIOS laser toning, wrinkle relaxers and skin boosters.",
+      ko ? "시술 메뉴 · 가격" : "Treatment Menu & Pricing",
+      menuText + " — " + scFoot(lang)
+    ),
+    page(
+      "/specials",
+      ko ? "그랜드 오프닝 이벤트 | 누가스킨클리닉 사우스캐롤라이나" : "Grand Opening Special | NUGA Skin Clinic South Carolina",
+      ko ? "2027년 1월 그랜드 오프닝 — 선택 시술 20% 할인, 리쥬란 스킨부스터 증정." : "January 2027 Grand Opening: 20% off selected treatments and a complimentary Rejuran skin booster for qualifying packages.",
+      ko ? "그랜드 오프닝 이벤트" : "Grand Opening Special",
+      ko ? "선택 시술 20% 할인 · 패키지 구매 고객 선착순 30명 리쥬란 스킨부스터 증정 · 오픈 기간 콜라겐 마스크 무료" : "20% off selected treatments · complimentary Rejuran Skin Booster ($600 value) for the first 30 qualifying package purchasers · complimentary collagen mask during the opening month"
+    ),
+    ...scTreatments(lang).map((t) => {
+      const prices: PriceItem[] = scPricesFor(t.slug).map((i) => ({ name: i[lang], note: i.note?.[lang], price: i.price }));
+      const m = treatmentMeta(t, lang, { ...opts, prices });
+      m.jsonld.unshift(scBusiness(lang));
+      return m;
+    }),
+  ];
+}
+
 export function allPages(): PageMeta[] {
-  return [...pagesFor("en"), ...pagesFor("ko")];
+  return [...pagesFor("en"), ...pagesFor("ko"), ...scPagesFor("en"), ...scPagesFor("ko")];
 }
 
 export function metaFor(pathname: string): PageMeta | undefined {

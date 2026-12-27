@@ -5,6 +5,7 @@ import Treatment from "./Treatment";
 import Deals from "./Deals";
 import Contact from "./Contact";
 import Pricing from "./Pricing";
+import { SCHome, SCPricing, SCSpecials } from "./SouthCarolina";
 import { applyHead } from "./head";
 import { stripLang } from "./i18n";
 
@@ -36,6 +37,14 @@ export default function App() {
 
   // "/ko/..." serves the Korean version of the same page
   const path = stripLang(window.location.pathname).replace(/\/+$/, "");
+  // South Carolina location
+  if (path === "/south-carolina") return <SCHome />;
+  if (path === "/south-carolina/pricing") return <SCPricing />;
+  if (path === "/south-carolina/specials") return <SCSpecials />;
+  if (path.startsWith("/south-carolina/treatments/")) {
+    const slug = decodeURIComponent(path.slice("/south-carolina/treatments/".length));
+    return <Treatment slug={slug} loc="sc" />;
+  }
   if (path === "/about") return <About />;
   if (path === "/deals") return <Deals />;
   if (path === "/contact") return <Contact />;

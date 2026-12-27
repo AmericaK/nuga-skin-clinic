@@ -1,0 +1,101 @@
+// ===========================================================================
+// NUGA SKIN CLINIC — SOUTH CAROLINA location settings.
+// Everything the clinic may need to change for the SC branch lives here:
+// contact info, the booking link, clinic days, the Grand Opening offer and
+// which sections are switched on. Prices are in sc-menu.ts.
+// ===========================================================================
+
+export const SC = {
+  name: "NUGA Skin Clinic – South Carolina",
+  nameKo: "누가스킨클리닉 – 사우스캐롤라이나",
+  street: "1218 Rosemont Drive, Suites 102 & 103",
+  city: "Fort Mill",
+  region: "SC",
+  zip: "29707",
+  area: "Indian Land / Fort Mill, South Carolina",
+  phoneDisplay: "470-294-1507",
+  phoneHref: "tel:+14702941507",
+  smsHref: "sms:+14702941507",
+
+  // ALL "Book Now" buttons on South Carolina pages go here (never the Atlanta booking).
+  booking: "https://booking.mangomint.com/nugaskinclinic/sc",
+
+  directions: "https://www.google.com/maps/dir/?api=1&destination=1218+Rosemont+Drive+Suite+102,+Fort+Mill,+SC+29707",
+  mapEmbed: "https://www.google.com/maps?q=1218+Rosemont+Drive,+Fort+Mill,+SC+29707&output=embed",
+
+  // Fill these in when the official accounts are confirmed — the links appear automatically.
+  instagram: "", // e.g. "https://www.instagram.com/nugaskinclinic_sc/"
+  googleBusiness: "", // Google Business Profile / Maps link for the SC location
+
+  // Clinic days (by appointment only). Add, remove or change dates here: "YYYY-MM-DD".
+  clinicDays: ["2027-01-10", "2027-01-11", "2027-01-24", "2027-01-25"],
+
+  // Areas served (used for local search)
+  areaServed: ["Fort Mill", "Indian Land", "Ballantyne", "South Charlotte", "Charlotte", "Waxhaw", "Rock Hill"],
+
+  // Sections that wait for confirmed materials. Switch to true once approved.
+  showProviders: false, // provider photos, English names, credentials
+  showResults: false, // SC client before & after photos (with consent)
+  showAuthorizedBadge: false, // "Authorized provider" badge — confirm the SC location is registered with each manufacturer
+};
+
+// Grand Opening offer. It hides by itself after `endDate`; set `active: false` to hide it sooner.
+export const SC_SPECIAL = {
+  active: true,
+  endDate: "2027-01-31",
+  en: {
+    eyebrow: "Grand Opening Special",
+    headline: "20% OFF Selected Treatments",
+    perks: [
+      "Complimentary Rejuran Skin Booster ($600 value) for the first 30 qualifying package purchasers",
+      "Complimentary Collagen Mask during the opening month",
+    ],
+    fine: "Offer valid January 2027. Eligible treatments, packages and gift conditions are confirmed at consultation. Cannot be combined with other offers.",
+  },
+  ko: {
+    eyebrow: "그랜드 오프닝 스페셜",
+    headline: "선택 시술 20% 할인",
+    perks: [
+      "패키지 구매 고객 선착순 30명께 리쥬란 스킨부스터 무료 증정 ($600 상당)",
+      "오픈 기간 중 콜라겐 마스크 무료 제공",
+    ],
+    fine: "2027년 1월 한정. 할인 대상 시술, 패키지 및 증정 조건은 상담 시 안내해 드립니다. 다른 할인과 중복 적용되지 않습니다.",
+  },
+};
+
+/** Today's date as "YYYY-MM-DD" in US Eastern time (the clinic's time zone), not UTC. */
+export function todayET(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+export function specialIsLive(now = new Date()): boolean {
+  if (!SC_SPECIAL.active) return false;
+  return todayET(now) <= SC_SPECIAL.endDate;
+}
+
+/** "2027-01-10" → "Sun, Jan 10" / "1월 10일 (일)" */
+export function formatDay(iso: string, lang: "en" | "ko"): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const wd = dt.getUTCDay();
+  if (lang === "ko") return `${m}월 ${d}일 (${"일월화수목금토"[wd]})`;
+  const W = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][wd];
+  const M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1];
+  return `${W}, ${M} ${d}`;
+}
+
+export function upcomingDays(now = new Date()): string[] {
+  const t = todayET(now);
+  return SC.clinicDays.filter((d) => d >= t);
+}
+
+/** Send a booking/contact click to Google Analytics / Tag Manager when installed. */
+export function track(event: string, params: Record<string, string> = {}) {
+  try {
+    const w = window as unknown as { gtag?: (...a: unknown[]) => void; dataLayer?: unknown[] };
+    if (typeof w.gtag === "function") w.gtag("event", event, { location: "south_carolina", ...params });
+    if (Array.isArray(w.dataLayer)) w.dataLayer.push({ event, location: "south_carolina", ...params });
+  } catch {
+    /* analytics must never break the page */
+  }
+}

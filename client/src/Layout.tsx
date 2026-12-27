@@ -1,5 +1,113 @@
 // Shared site chrome: navigation (with EN / 한국어 toggle), footer, and the right-side quick-contact rail.
 import { type Lang, L, ui, stripLang } from "./i18n";
+import { SC, track } from "./locations";
+
+export type Loc = "atl" | "sc";
+const SC_BASE = "/south-carolina";
+
+/** Thin bar above the menu: ATLANTA, GEORGIA | SOUTH CAROLINA */
+export function LocationBar({ lang, loc }: { lang: Lang; loc: Loc }) {
+  return (
+    <div className="locbar">
+      <div className="wrap locbar__inner">
+        <a href={L("/", lang)} className={loc === "atl" ? "is-on" : ""}>ATLANTA, GEORGIA</a>
+        <span aria-hidden>|</span>
+        <a href={L(SC_BASE, lang)} className={loc === "sc" ? "is-on" : ""}>SOUTH CAROLINA</a>
+      </div>
+    </div>
+  );
+}
+
+/** Opens the SC MangoMint booking page (new tab) and records the click. */
+export function bookProps(where: string) {
+  return {
+    href: SC.booking,
+    target: "_blank",
+    rel: "noopener",
+    onClick: () => track("book_now_click", { placement: where }),
+  };
+}
+
+const SC_UI = {
+  en: { about: "About", treatments: "Treatments", pricing: "Menu & Pricing", specials: "Special Offers", contact: "Contact & Location", book: "Book Now" },
+  ko: { about: "소개", treatments: "시술 안내", pricing: "시술 메뉴 · 가격", specials: "오픈 이벤트", contact: "오시는 길", book: "예약하기" },
+};
+
+function LangToggle({ lang }: { lang: Lang }) {
+  return (
+    <span className="langtog" role="group" aria-label="Language">
+      <a href={lang === "en" ? "#" : altHref(lang)} className={lang === "en" ? "is-on" : ""} hrefLang="en" lang="en"
+        onClick={(e) => { if (lang === "en") e.preventDefault(); }}>EN</a>
+      <a href={lang === "ko" ? "#" : altHref(lang)} className={lang === "ko" ? "is-on" : ""} hrefLang="ko" lang="ko"
+        onClick={(e) => { if (lang === "ko") e.preventDefault(); }}>한국어</a>
+    </span>
+  );
+}
+
+/** South Carolina menu */
+export function SCNav({ lang, onHome = false }: { lang: Lang; onHome?: boolean }) {
+  const t = SC_UI[lang];
+  const home = L(SC_BASE, lang);
+  const sec = (id: string) => (onHome ? `#${id}` : `${home}#${id}`);
+  return (
+    <header className="nav is-scrolled nav--sc">
+      <LocationBar lang={lang} loc="sc" />
+      <div className="wrap nav__inner">
+        <a className="brand" href={home}>
+          <img className="brand__logo" src="/logo.png" alt={lang === "ko" ? "누가스킨클리닉 사우스캐롤라이나" : "NUGA Skin Clinic South Carolina"} />
+        </a>
+        <nav className="nav__links">
+          <a className="nav__link" href={sec("about")}>{t.about}</a>
+          <a className="nav__link" href={sec("treatments")}>{t.treatments}</a>
+          <a className="nav__link" href={L(SC_BASE + "/pricing", lang)}>{t.pricing}</a>
+          <a className="nav__link" href={L(SC_BASE + "/specials", lang)}>{t.specials}</a>
+          <a className="nav__link" href={sec("contact")}>{t.contact}</a>
+          <LangToggle lang={lang} />
+          <a className="btn btn--solid nav__cta" {...bookProps("nav")}>{t.book}</a>
+        </nav>
+        <a className="langtog-m" href={altHref(lang)} hrefLang={lang === "en" ? "ko" : "en"}>
+          {lang === "en" ? "한국어" : "EN"}
+        </a>
+        <button className="nav__burger" aria-label={ui(lang).menu}>☰</button>
+      </div>
+    </header>
+  );
+}
+
+export function SCFooter({ lang }: { lang: Lang }) {
+  return (
+    <footer className="foot">
+      <div className="wrap">
+        <div className="foot__grid">
+          <div className="foot__brand">
+            <img className="brand__logo" src="/logo.png" alt="NUGA Skin Clinic" style={{ height: 54 }} />
+            <p className="foot__tag">{lang === "ko" ? "프리미엄 한국 메디컬 에스테틱 — 사우스캐롤라이나" : "Premium Korean Medical Aesthetics — South Carolina"}</p>
+          </div>
+          <div className="foot__nap">
+            {SC.street}, {SC.city}, {SC.region} {SC.zip}<br />
+            {lang === "ko" ? "전화 · 문자" : "Call or Text"}: <a href={SC.phoneHref}>{SC.phoneDisplay}</a><br />
+            {lang === "ko" ? "예약제 운영" : "By appointment only"}
+            {SC.instagram && (<><br /><a href={SC.instagram} target="_blank" rel="noreferrer">Instagram</a></>)}
+          </div>
+        </div>
+        <p className="foot__legal">© 2027 NUGA Skin Clinic · Fort Mill, SC · {lang === "ko" ? <a href={L("/", lang)}>애틀랜타 지점</a> : <a href="/">Atlanta location</a>}</p>
+      </div>
+    </footer>
+  );
+}
+
+/** Mobile: fixed bar at the bottom of every SC page */
+export function SCStickyBar({ lang }: { lang: Lang }) {
+  const ko = lang === "ko";
+  return (
+    <div className="scbar" role="navigation" aria-label="Quick actions">
+      <a className="scbar__book" {...bookProps("mobile_bar")}>{ko ? "예약하기" : "BOOK NOW"}</a>
+      <a href={SC.phoneHref} onClick={() => track("call_click", { placement: "mobile_bar" })}>{ko ? "전화" : "Call"}</a>
+      <a href={SC.smsHref} onClick={() => track("text_click", { placement: "mobile_bar" })}>{ko ? "문자" : "Text"}</a>
+      <a href={SC.directions} target="_blank" rel="noopener" onClick={() => track("directions_click", { placement: "mobile_bar" })}>{ko ? "길찾기" : "Directions"}</a>
+    </div>
+  );
+}
 
 /** Same page in the other language (keeps #hash). */
 function altHref(lang: Lang) {
@@ -15,6 +123,7 @@ export function Nav({ lang, scrolled = true, onHome = false }: { lang: Lang; scr
   const sec = (id: string) => (onHome ? `#${id}` : L(`/#${id}`, lang));
   return (
     <header className={`nav${scrolled ? " is-scrolled" : ""}`}>
+      <LocationBar lang={lang} loc="atl" />
       <div className="wrap nav__inner">
         <a className="brand" href={onHome ? "#top" : L("/", lang)}>
           <img className="brand__logo" src="/logo.png" alt={lang === "ko" ? "누가스킨클리닉" : "Nuga Skin Clinic"} />

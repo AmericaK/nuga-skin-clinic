@@ -2,7 +2,9 @@ import { useEffect } from "react";
 import { treatmentsFor } from "./treatments-ko";
 import { pricesForLang, formatPriceLang, priceFootnote } from "./price-menu";
 import { getLang, ui, L } from "./i18n";
-import { Nav, Footer, Rail } from "./Layout";
+import { Nav, Footer, Rail, SCNav, SCFooter, SCStickyBar, bookProps, type Loc } from "./Layout";
+import { scTreatments, scPricesFor, scPrice, scFoot } from "./sc-menu";
+import { SC } from "./locations";
 
 function Media({ src, label, className }: { src?: string; label: string; className?: string }) {
   if (!src) return <div className={`tx-ph ${className || ""}`} data-label={label} />;
@@ -13,10 +15,11 @@ function Media({ src, label, className }: { src?: string; label: string; classNa
   );
 }
 
-export default function Treatment({ slug }: { slug: string }) {
+export default function Treatment({ slug, loc = "atl" }: { slug: string; loc?: Loc }) {
+  const isSC = loc === "sc";
   const lang = getLang(window.location.pathname);
   const T = ui(lang);
-  const LIST = treatmentsFor(lang);
+  const LIST = isSC ? scTreatments(lang) : treatmentsFor(lang);
   const t = LIST.find((x) => x.slug === slug);
 
   useEffect(() => {
@@ -26,8 +29,9 @@ export default function Treatment({ slug }: { slug: string }) {
       { threshold: 0.12 }
     );
     els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [t]);
+    if (isSC) document.body.classList.add("has-scbar");
+    return () => { io.disconnect(); document.body.classList.remove("has-scbar"); };
+  }, [t, isSC]);
 
   if (!t) {
     return (
@@ -45,13 +49,20 @@ export default function Treatment({ slug }: { slug: string }) {
   const others = LIST.filter((x) => x.slug !== slug).sort(
     (a, b) => (rel.includes(a.slug) ? rel.indexOf(a.slug) : 99) - (rel.includes(b.slug) ? rel.indexOf(b.slug) : 99)
   );
-  const prices = pricesForLang(t.slug, lang);
+  // price rows for this location
+  const prices = isSC
+    ? scPricesFor(t.slug).map((i) => ({ name: i[lang], note: i.note?.[lang], val: scPrice(i, lang) }))
+    : pricesForLang(t.slug, lang).map((p) => ({ name: p.name, note: p.note, val: formatPriceLang(p, lang) }));
+  // SC: the "authorized provider" claim waits until each manufacturer lists the SC location
+  const authorized = !!t.authorizedProvider && (!isSC || SC.showAuthorizedBadge);
+  const base = isSC ? "/south-carolina" : "";
+  const book = (where: string) => (isSC ? bookProps(`treatment_${t.slug}_${where}`) : { href: L("/contact", lang) });
   const benefits = t.benefits && t.benefits.length ? t.benefits : t.goodFor;
 
   return (
     <>
       {/* NAV */}
-      <Nav lang={lang} />
+      {isSC ? <SCNav lang={lang} /> : <Nav lang={lang} />}
 
       {/* HERO */}
       <section className="tx-hero subpage">
@@ -60,14 +71,14 @@ export default function Treatment({ slug }: { slug: string }) {
             <p className="eyebrow">{T.treatment}</p>
             <h1 className="tx-hero__title">{t.name}</h1>
             <p className="tx-hero__summary">{t.summary}</p>
-            {t.authorizedProvider && t.manufacturer && (
+            {authorized && t.manufacturer && (
               <p className="tx-badge">
                 <span aria-hidden>✓</span> {T.authorized(t.manufacturer.brand)}
               </p>
             )}
             <div className="tx-hero__cta">
-              <a className="btn btn--solid" href={L("/contact", lang)}>{T.bookConsult}</a>
-              <a className="btn btn--ghost" href={L("/#services", lang)}>{T.allTreatments}</a>
+              <a className="btn btn--solid" {...book("hero")}>{isSC ? (lang === "ko" ? "예약하기" : "Book Now") : T.bookConsult}</a>
+              <a className="btn btn--ghost" href={isSC ? L("/south-carolina", lang) + "#treatments" : L("/#services", lang)}>{T.allTreatments}</a>
             </div>
           </div>
           <div className="tx-hero__img reveal"><img src={t.img} alt={t.name} /></div>
@@ -344,12 +355,12 @@ export default function Treatment({ slug }: { slug: string }) {
                     {p.note && <small>{p.note}</small>}
                   </span>
                   <span className="tx-price__dots" aria-hidden />
-                  <span className="tx-price__val">{formatPriceLang(p, lang)}</span>
+                  <span className="tx-price__val">{p.val}</span>
                 </li>
               ))}
             </ul>
             <p className="tx-note" style={{ textAlign: "center", marginTop: 18 }}>
-              {priceFootnote(lang)} <a href={L("/pricing", lang)} style={{ color: "var(--gold-deep)" }}>{T.fullMenu}</a>
+              {isSC ? scFoot(lang) : priceFootnote(lang)} <a href={L(base + "/pricing", lang)} style={{ color: "var(--gold-deep)" }}>{T.fullMenu}</a>
             </p>
           </div>
         </section>
@@ -361,13 +372,13 @@ export default function Treatment({ slug }: { slug: string }) {
           <div className="wrap">
             <div className="tx-mfr reveal">
               <p className="eyebrow" style={{ color: "var(--gold-deep)" }}>
-                {t.authorizedProvider ? T.authProvider : T.genuine}
+                {authorized ? T.authProvider : T.genuine}
               </p>
               <h2 className="tx-h2" style={{ marginTop: 10 }}>
                 {T.genuineTitle(t.manufacturer.brand, t.manufacturer.company)}
               </h2>
               <p className="tx-p">
-                {t.authorizedProvider
+                {authorized
                   ? T.authText(t.manufacturer.brand, t.manufacturer.company)
                   : T.genuineText(t.name, t.manufacturer.company)}
               </p>
@@ -387,8 +398,8 @@ export default function Treatment({ slug }: { slug: string }) {
             {T.readySub}
           </p>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
-            <a className="btn btn--solid" href={L("/contact", lang)}>{T.bookNow}</a>
-            <a className="btn btn--ghost" href="tel:+17706872545">{T.call}</a>
+            <a className="btn btn--solid" {...book("cta")}>{T.bookNow}</a>
+            <a className="btn btn--ghost" href={isSC ? SC.phoneHref : "tel:+17706872545"}>{isSC ? (lang === "ko" ? `전화 · 문자 ${SC.phoneDisplay}` : `Call or Text ${SC.phoneDisplay}`) : T.call}</a>
           </div>
         </div>
       </section>
@@ -402,7 +413,7 @@ export default function Treatment({ slug }: { slug: string }) {
           </div>
           <div className="tx-others reveal">
             {others.map((o) => (
-              <a className="tx-others__card" key={o.slug} href={L(`/treatments/${o.slug}`, lang)}>
+              <a className="tx-others__card" key={o.slug} href={L(`${base}/treatments/${o.slug}`, lang)}>
                 <img src={o.img} alt={o.name} />
                 <span className="tx-others__scrim" aria-hidden />
                 <span className="tx-others__name">{o.name}</span>
@@ -413,8 +424,7 @@ export default function Treatment({ slug }: { slug: string }) {
       </section>
 
       {/* FOOTER */}
-      <Footer lang={lang} />
-      <Rail />
+      {isSC ? <><SCFooter lang={lang} /><SCStickyBar lang={lang} /></> : <><Footer lang={lang} /><Rail /></>}
     </>
   );
 }

@@ -10,5 +10,5 @@
     "emitDeclarationOnly": true,
     "outDir": "node_modules/.tmp/tsc-node"
   },
-  "include": ["vite.config.ts", "prerender.ts", "src/seo.ts", "src/treatments.ts", "src/price-menu.ts", "src/treatments-ko.ts", "src/i18n.ts"]
+  "include": ["vite.config.ts", "prerender.ts", "src/seo.ts", "src/treatments.ts", "src/price-menu.ts", "src/treatments-ko.ts", "src/i18n.ts", "src/locations.ts", "src/sc-menu.ts"]
 }
