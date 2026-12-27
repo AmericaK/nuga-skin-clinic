@@ -4,7 +4,8 @@ import { type Lang, L } from "./i18n";
 import { SC, SC_POPUP, popupIsLive, todayET, track } from "./locations";
 import { SC_MENU, SC_MENU_PDF, scPrice, scFoot } from "./sc-menu";
 
-const KEY = "nuga_sc_popup_hidden_on";
+const KEY = "nuga_sc_popup_hidden_on";   // "don't show today" (localStorage, date)
+const SEEN = "nuga_sc_popup_seen";          // shown once this visit (sessionStorage)
 
 export default function MenuPopup({ lang, onSC = false }: { lang: Lang; onSC?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -16,6 +17,10 @@ export default function MenuPopup({ lang, onSC = false }: { lang: Lang; onSC?: b
     let hiddenToday = false;
     try { hiddenToday = localStorage.getItem(KEY) === todayET(); } catch { /* private mode etc. */ }
     if (hiddenToday) return;
+    // Arriving on a section link (/#services, /#reviews, /#visit…) means the visitor chose
+    // where to go: don't cover it. And show the pop-up only once per visit.
+    if (window.location.hash) return;
+    try { if (sessionStorage.getItem(SEEN)) return; sessionStorage.setItem(SEEN, "1"); } catch { /* ignore */ }
     const t = setTimeout(() => setOpen(true), 900);
     return () => clearTimeout(t);
   }, []);
