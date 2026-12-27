@@ -839,3 +839,41 @@ html[lang="ko"] body { word-break: keep-all; }
 .mpop__foot button { flex: 1; border: 0; background: transparent; color: #d8cfbf; font-size: 13.5px; padding: 12px; cursor: pointer; }
 .mpop__foot button + button { border-left: 1px solid #3a342c; }
 .mpop__foot button:hover { color: #fff; }
+
+/* pop-up: language tabs + Korean menu sheet (styled like the printed menu) */
+.mpop__tabs { display: flex; background: #1d1b19; }
+.mpop__tabs button { flex: 1; border: 0; background: transparent; color: #a99f8e; font-size: 14px; font-weight: 600; padding: 10px; cursor: pointer; border-bottom: 2px solid transparent; }
+.mpop__tabs button.is-on { color: #fff; border-bottom-color: #c9ab6b; }
+.msheet { margin: 12px; padding: 22px 18px 16px; border: 1px solid #d9c79c; background: #fffdf8; color: #2a2622; }
+.msheet__brand { text-align: center; font-family: var(--f-display); font-size: 30px; letter-spacing: .06em; color: #a8874a; margin: 0; }
+.msheet__loc { text-align: center; font-size: 11px; letter-spacing: .18em; color: #8a7b62; margin: 2px 0 0; }
+.msheet__h { text-align: center; font-size: 22px; font-weight: 700; margin: 12px 0 14px; }
+.msheet__cat { background: #f1e7d2; border-left: 3px solid #c9ab6b; font-weight: 700; font-size: 15px; padding: 5px 10px; margin: 14px 0 4px; }
+.msheet table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.msheet td { padding: 6px 4px; border-bottom: 1px solid #efe6d4; vertical-align: top; }
+.msheet__note { color: #7a6e5c; font-size: 13px; }
+.msheet__price { text-align: right; font-weight: 700; white-space: nowrap; }
+.msheet__foot { font-size: 12px; color: #7a6e5c; margin: 14px 0 0; line-height: 1.6; }
+
+/* Home: location chooser above the intro heading */
+.locpick { max-width: 760px; margin: 0 auto; padding: 44px 20px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.locpick__card { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border: 1px solid rgba(28,27,26,.18); background: #fff; color: var(--ink); text-decoration: none; text-align: left; transition: border-color .2s, transform .2s; }
+.locpick__card:hover { border-color: #c9ab6b; transform: translateY(-2px); }
+.locpick__card.is-here { border-color: #8b7860; background: #faf6ef; }
+.locpick__k { font-size: 16px; font-weight: 700; letter-spacing: .02em; }
+.locpick__k em { font-style: normal; font-size: 11px; font-weight: 700; color: #fff; background: #b08f4f; padding: 2px 6px; margin-left: 6px; vertical-align: 2px; }
+.locpick__v { font-size: 14px; color: rgba(28,27,26,.72); }
+@media (max-width: 600px) { .locpick { grid-template-columns: 1fr; padding-top: 28px; gap: 10px; } }
+@media (max-width: 600px) {
+  .msheet { margin: 8px; padding: 16px 12px 12px; }
+  .msheet tr { display: grid; grid-template-columns: 1fr auto; }
+  .msheet td:first-child { grid-column: 1; }
+  .msheet__price { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .msheet__note { grid-column: 1; padding-top: 0; border-bottom: 1px solid #efe6d4; }
+  .msheet td:first-child { border-bottom: 0; padding-bottom: 2px; }
+  .msheet__note:empty { display: none; }
+}
+@media (max-width: 600px) {
+  .msheet tr { border-bottom: 1px solid #efe6d4; padding: 4px 0; }
+  .msheet td, .msheet__note { border-bottom: 0 !important; }
+}

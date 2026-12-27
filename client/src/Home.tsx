@@ -3,6 +3,7 @@ import { treatmentsFor } from "./treatments-ko";
 import { getLang, L } from "./i18n";
 import { Nav, Footer } from "./Layout";
 import MenuPopup from "./MenuPopup";
+import { SC } from "./locations";
 
 /* ==========================================================================
    NUGA SKIN CLINIC — Home (v3 · Haoderm reference format)
@@ -190,6 +191,16 @@ export default function Home() {
 
       {/* ===== GREEN INTRO ===== */}
       <section className="intro">
+        <nav className="locpick" aria-label={lang === "ko" ? "지점 선택" : "Choose a location"}>
+          <a className="locpick__card is-here" href={L("/", lang)} aria-current="page">
+            <span className="locpick__k">{lang === "ko" ? "애틀랜타 · 조지아" : "Atlanta, Georgia"}</span>
+            <span className="locpick__v">{lang === "ko" ? "둘루스 본점 · 현재 보고 계신 지점" : "Duluth · You are here"}</span>
+          </a>
+          <a className="locpick__card" href={L("/south-carolina", lang)}>
+            <span className="locpick__k">{lang === "ko" ? "사우스캐롤라이나" : "South Carolina"} <em>{lang === "ko" ? "NEW" : "NEW"}</em></span>
+            <span className="locpick__v">{lang === "ko" ? "포트밀 · 2027년 1월 오픈 →" : `${SC.city} · Opening January 2027 →`}</span>
+          </a>
+        </nav>
         <div className="intro__inner reveal">
           <h1 className="intro__h1">{X.introH1}</h1>
           <p className="intro__sub">{X.introSub}</p>
