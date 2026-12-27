@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { getLang, L, type Lang } from "./i18n";
 import { SCNav, SCFooter, SCStickyBar, bookProps } from "./Layout";
 import MenuPopup from "./MenuPopup";
-import { SC, SC_SPECIAL, specialIsLive, upcomingDays, formatDay, track } from "./locations";
+import { SC, SC_SPECIAL, specialIsLive, upcomingDays, formatDay, track, SC_AREA } from "./locations";
 import { SC_MENU, SC_MENU_PDF, SC_SIGNATURE, SC_TAGLINE, scFoot, scPrice, scPricesFor, scTreatments } from "./sc-menu";
 
 const BASE = "/south-carolina";
@@ -122,6 +122,53 @@ function Offer({ lang, light = false }: { lang: Lang; light?: boolean }) {
       </div>
       <p className="sc-offer__fine">{o.fine}</p>
     </div>
+  );
+}
+
+function Area({ lang }: { lang: Lang }) {
+  const ko = lang === "ko";
+  const col = (title: string, list: typeof SC_AREA.nc, cls: string) => (
+    <div className={"sc-area__col " + cls}>
+      <p className="sc-area__state">{title}</p>
+      <ul>
+        {list.map((p) => (
+          <li key={p.en}>
+            <span>{ko ? p.ko : p.en}</span>
+            <b>{ko ? `차로 약 ${p.min}분` : `~${p.min} min`}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+  return (
+    <section className="sc-sec sc-sec--white" id="area">
+      <div className="wrap">
+        <p className="sc-eyebrow">{ko ? "포트밀 · 인디언 랜드" : "Fort Mill · Indian Land"}</p>
+        <h2 className="sc-h2">{ko ? "노스·사우스캐롤라이나 어디서든 가까운 곳" : "Minutes from both Carolinas"}</h2>
+        <p className="sc-lead">
+          {ko
+            ? "사우스캐롤라이나 지점은 두 주의 경계 바로 옆, Hwy 160 로즈몬트 파크 상가에 있습니다. 샬럿 남부의 밸런타인·파인빌은 물론 포트밀·인디언 랜드·록힐에서도 가깝고, I-77·I-485·US-521과 이어져 샬럿 시내와 공항에서도 30분 안팎이면 오실 수 있습니다."
+            : "Our South Carolina clinic sits right by the state line, in Rosemont Park on Hwy 160. It is close to Ballantyne and Pineville in south Charlotte as well as Fort Mill, Indian Land and Rock Hill, and with I-77, I-485 and US-521 nearby, Uptown Charlotte and the airport are about half an hour away."}
+        </p>
+        <div className="sc-area reveal">
+          <figure className="sc-area__map">
+            <picture>
+              <source media="(max-width: 600px)" srcSet={`/sc-area-map-${lang}-m.svg`} width={600} height={760} />
+              <img src={`/sc-area-map-${lang}.svg`} width={900} height={700} loading="lazy"
+              alt={ko ? "누가스킨클리닉 포트밀 지점 위치와 노스캐롤라이나·사우스캐롤라이나 주변 도시 지도" : "Map of NUGA Skin Clinic Fort Mill and nearby towns in North and South Carolina"} />
+            </picture>
+            <figcaption>{ko ? "점선: 주 경계 · 원: 지점에서 반경 5마일·10마일" : "Dashed line: state line · Circles: 5 and 10 miles from the clinic"}</figcaption>
+          </figure>
+          <div className="sc-area__lists">
+            {col(ko ? "노스캐롤라이나에서" : "From North Carolina", SC_AREA.nc, "is-nc")}
+            {col(ko ? "사우스캐롤라이나에서" : "From South Carolina", SC_AREA.sc, "is-sc")}
+            <p className="sc-area__note">{ko ? "평소 교통 기준 예상 시간이며, 시간대와 교통 상황에 따라 달라질 수 있습니다." : "Typical drive times; actual times vary with traffic."}</p>
+            <a className="sc-btn sc-btn--dark" href={SC.directions} target="_blank" rel="noopener"
+              onClick={() => track("directions_click", { placement: "area" })}>{ko ? "길찾기" : "Get directions"}</a>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -257,6 +304,7 @@ export function SCHome() {
         </section>
       )}
 
+      <Area lang={lang} />
       <Contact lang={lang} />
       <SCFooter lang={lang} />
       <SCStickyBar lang={lang} />

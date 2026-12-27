@@ -877,3 +877,17 @@ html[lang="ko"] body { word-break: keep-all; }
   .msheet tr { border-bottom: 1px solid #efe6d4; padding: 4px 0; }
   .msheet td, .msheet__note { border-bottom: 0 !important; }
 }
+
+/* SC home: Fort Mill area map */
+.sc-area { display: grid; grid-template-columns: 1.35fr 1fr; gap: 32px; align-items: start; margin-top: 30px; }
+.sc-area__map { margin: 0; border: 1px solid #e3d6bd; background: #f7f2e9; }
+.sc-area__map img { display: block; width: 100%; height: auto; }
+.sc-area__map figcaption { font-size: 13px; color: #7a6e5c; padding: 8px 12px; border-top: 1px solid #e3d6bd; }
+.sc-area__col { margin-bottom: 22px; }
+.sc-area__state { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 8px; padding-left: 10px; border-left: 4px solid #121110; }
+.sc-area__col.is-sc .sc-area__state { border-left-color: #8a6d36; }
+.sc-area__col ul { list-style: none; margin: 0; padding: 0; }
+.sc-area__col li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid #ece3d2; font-size: 16px; }
+.sc-area__col li b { font-weight: 600; color: #8a6d36; white-space: nowrap; }
+.sc-area__note { font-size: 13px; color: #7a6e5c; margin: 0 0 16px; }
+@media (max-width: 860px) { .sc-area { grid-template-columns: 1fr; gap: 22px; } }

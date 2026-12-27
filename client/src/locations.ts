@@ -114,3 +114,24 @@ export function popupIsLive(now = new Date()): boolean {
   const t = todayET(now);
   return SC_POPUP.active && t >= SC_POPUP.startDate && t <= SC_POPUP.endDate;
 }
+
+// "Fort Mill area" section on the SC home: who is close by, in both states.
+// mi = straight-line distance from the clinic (computed from map coordinates).
+// min = typical drive time, our estimate — please check against Google Maps and adjust.
+export type AreaPlace = { en: string; ko: string; mi: number; min: string };
+export const SC_AREA: { nc: AreaPlace[]; sc: AreaPlace[] } = {
+  nc: [
+    { en: "Ballantyne", ko: "밸런타인", mi: 3.4, min: "5–10" },
+    { en: "Pineville", ko: "파인빌", mi: 5.1, min: "10–15" },
+    { en: "Waxhaw", ko: "왁스호", mi: 9.6, min: "20" },
+    { en: "Matthews", ko: "매튜스", mi: 11.4, min: "20–25" },
+    { en: "Uptown Charlotte", ko: "샬럿 업타운", mi: 15.1, min: "25–30" },
+    { en: "Charlotte Airport (CLT)", ko: "샬럿 공항 (CLT)", mi: 14.6, min: "25–30" },
+  ],
+  sc: [
+    { en: "Indian Land", ko: "인디언 랜드", mi: 2.7, min: "5" },
+    { en: "Downtown Fort Mill", ko: "포트밀 다운타운", mi: 3.8, min: "10–15" },
+    { en: "Tega Cay", ko: "테가 케이", mi: 8.5, min: "20" },
+    { en: "Rock Hill", ko: "록힐", mi: 10.2, min: "20–25" },
+  ],
+};
