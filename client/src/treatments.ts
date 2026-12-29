@@ -520,7 +520,7 @@ const RAW: Treatment[] = [
     slug: "clear-brilliant",
     tier: "signature",
     name: "Clear + Brilliant",
-    img: "/laser-device.jpg",
+    img: "/clear-brilliant-device.jpg",
     col: 3,
     summary: "A gentle fractional laser for brighter tone, smoother texture and refined pores — with almost no downtime.",
     about:
