@@ -193,12 +193,12 @@ export default function Home() {
       <section className="intro">
         <nav className="locpick" aria-label={lang === "ko" ? "지점 선택" : "Choose a location"}>
           <a className="locpick__card is-here" href={L("/", lang)} aria-current="page">
-            <span className="locpick__k">{lang === "ko" ? "애틀랜타 · 조지아" : "Atlanta, Georgia"}</span>
-            <span className="locpick__v">{lang === "ko" ? "둘루스 본점 · 현재 보고 계신 지점" : "Duluth · You are here"}</span>
+            <span className="locpick__k">{lang === "ko" ? "애틀랜타" : <><span className="lp-l">Atlanta, Georgia</span><span className="lp-s">Atlanta, GA</span></>}</span>
+            <span className="locpick__v">{lang === "ko" ? <><span className="lp-l">둘루스 본점 · 현재 보고 계신 지점</span><span className="lp-s">둘루스 본점</span></> : <><span className="lp-l">Duluth · You are here</span><span className="lp-s">Duluth · You are here</span></>}</span>
           </a>
           <a className="locpick__card" href={L("/south-carolina", lang)}>
             <span className="locpick__k">{lang === "ko" ? "사우스캐롤라이나" : "South Carolina"} <em>{lang === "ko" ? "NEW" : "NEW"}</em></span>
-            <span className="locpick__v">{lang === "ko" ? "포트밀 · 2027년 1월 오픈 →" : `${SC.city} · Opening January 2027 →`}</span>
+            <span className="locpick__v">{lang === "ko" ? <><span className="lp-l">포트밀 · 2027년 1월 오픈 →</span><span className="lp-s"><em className="lp-new">NEW</em>포트밀 · 1월 오픈 →</span></> : <><span className="lp-l">{SC.city} · Opening January 2027 →</span><span className="lp-s"><em className="lp-new">NEW</em>{SC.city} →</span></>}</span>
           </a>
         </nav>
         <div className="intro__inner reveal">
